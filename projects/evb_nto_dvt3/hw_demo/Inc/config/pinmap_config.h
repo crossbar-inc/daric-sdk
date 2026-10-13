@@ -55,8 +55,10 @@ PINMAP_InitTypeDef g_pinMap[] = {
     {PORT_B, PIN_13, AF1_PB13_UART2_RX}, // Configure PB13
     {PORT_B, PIN_14, AF1_PB14_UART2_TX}, // Configure PB14
 
+#ifndef CONFIG_TOUCH_USE_BIO_I2C // BIO: Touch_iic_Init() muxes PC5/PC6
     {PORT_C, PIN_5, AF2_PC5_I2C3_SCL},     // Configure PC5
     {PORT_C, PIN_6, AF2_PC6_I2C3_SDA},     // Configure PC6
+#endif
     {PORT_C, PIN_7, AF1_PC7_SPIM1_SD0},    // Configure PC7
     {PORT_C, PIN_8, AF1_PC8_SPIM1_SD1},    // Configure PC8
     {PORT_C, PIN_11, AF1_PC11_SPIM1_CLK},  // Configure PC11

@@ -123,6 +123,8 @@ extern "C"
 #define AF1_PC3_SDIO_D1     ((uint8_t)0x01) ///< SDIO_D1    function
 #define AF1_PC4_SDIO_D2     ((uint8_t)0x01) ///< SDIO_D2    function
 #define AF1_PC5_SDIO_D3     ((uint8_t)0x01) ///< SDIO_D3    function
+#define AF1_PC5_BIO         ((uint8_t)0x01) ///< BIO bit 21 (also needs IOX PIOSEL)
+#define AF1_PC6_BIO         ((uint8_t)0x01) ///< BIO bit 22 (also needs IOX PIOSEL)
 #define AF1_PC7_SPIM1_SD0   ((uint8_t)0x01) ///< SPIM1_SD0  function
 #define AF1_PC8_SPIM1_SD1   ((uint8_t)0x01) ///< SPIM1_SD1  function
 #define AF1_PC9_SPIM1_SD2   ((uint8_t)0x01) ///< SPIM1_SD2  function

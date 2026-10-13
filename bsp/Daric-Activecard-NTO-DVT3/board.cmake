@@ -81,6 +81,9 @@ set(CONFIG_RGB_LED_I2C_SPEED "100")
 set(CONFIG_TOUCH "y")
 set(CONFIG_TOUCH_IIC_ID "DARIC_I2C3_ID")
 set(CONFIG_TOUCH_IIC_SPEED "400")
+# Drive the touch bus with BIO-emulated I2C on the same PC5/PC6 pads, bypassing
+# the hardware I2C NACK erratum. Needs HAL_BIO_MODULE_ENABLED in the project.
+set(CONFIG_TOUCH_USE_BIO_I2C "y")
 set(CONFIG_TOUCH_RST_PORT "GPIOB")
 set(CONFIG_TOUCH_RST_PIN "GPIO_PIN_0")
 set(CONFIG_TOUCH_INT_PORT "GPIOB")

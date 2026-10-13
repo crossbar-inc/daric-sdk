@@ -6,7 +6,7 @@
 /*  GUIX Studio User Guide, or visit our web site at azure.com/rtos            */
 /*                                                                             */
 /*  GUIX Studio Revision 6.4.0.0                                               */
-/*  Date (dd.mm.yyyy):  1. 6.2026   Time (hh:mm): 10:24                        */
+/*  Date (dd.mm.yyyy): 29. 6.2026   Time (hh:mm): 17:42                        */
 /*******************************************************************************/
 
 
@@ -4152,9 +4152,9 @@ GX_TEXT_BUTTON_PROPERTIES factory_mode_nfc_win_factory_mode_nfc_btn_properties =
 {
     GX_STRING_ID_STRING_432,                 /* string id                      */
     GX_FONT_ID_SYSTEM,                       /* font id                        */
-    GX_COLOR_ID_BTN_TEXT,                    /* normal text color              */
-    GX_COLOR_ID_BTN_TEXT,                    /* selected text color            */
-    GX_COLOR_ID_DISABLED_TEXT                /* disabled text color            */
+    GX_COLOR_ID_BASE_BG_BLACK_COLOR,         /* normal text color              */
+    GX_COLOR_ID_BASE_BG_BLACK_COLOR,         /* selected text color            */
+    GX_COLOR_ID_BASE_BG_BLACK_COLOR          /* disabled text color            */
 };
 GX_PROMPT_PROPERTIES factory_mode_nfc_win_factory_mode_nfc_status_properties =
 {
@@ -4200,9 +4200,9 @@ GX_CONST GX_STUDIO_WIDGET factory_mode_nfc_win_factory_mode_nfc_btn_define =
     GX_STYLE_BORDER_RAISED|GX_STYLE_TRANSPARENT|GX_STYLE_ENABLED|GX_STYLE_TEXT_CENTER,   /* style flags */
     0,                                       /* status flags                   */
     sizeof(GX_TEXT_BUTTON),                  /* control block size             */
-    GX_COLOR_ID_BTN_LOWER,                   /* normal color id                */
-    GX_COLOR_ID_BTN_UPPER,                   /* selected color id              */
-    GX_COLOR_ID_DISABLED_FILL,               /* disabled color id              */
+    GX_COLOR_ID_BASE_BG_WHITE_COLOR,         /* normal color id                */
+    GX_COLOR_ID_BASE_BG_WHITE_COLOR,         /* selected color id              */
+    GX_COLOR_ID_BASE_BG_WHITE_COLOR,         /* disabled color id              */
     gx_studio_text_button_create,            /* create function                */
     GX_NULL,                                 /* drawing function override      */
     GX_NULL,                                 /* event function override        */

@@ -48,6 +48,10 @@ int HAL_ClockPreProcess(HAL_CPU_FreqVolMap_TypeDef cpu_fv_map)
 int main(void)
 {
     int cnt = 0;
+
+    /* The bootloader hands over with a 2 s watchdog running; nothing here feeds it. */
+    HAL_WDG_Disable();
+
 #ifdef HAL_PINMAP_MODULE_ENABLED
     HAL_PINMAP_init(g_pinMap, sizeof(g_pinMap) / sizeof(g_pinMap[0]));
 #endif /* HAL_PINMAP_MODULE_ENABLED */

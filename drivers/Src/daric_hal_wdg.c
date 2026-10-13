@@ -140,6 +140,10 @@ HAL_StatusTypeDef HAL_WDG_Disable()
     /* Relock the WDT registers */
     WDG_LOCKCR = WDG_LOCKCR_LOCK;
 
+    /* The bootloader's copy of HAL_WDG_Enable unmasks it */
+    NVIC_DisableIRQ(WDT_IRQn);
+    NVIC_ClearPendingIRQ(WDT_IRQn);
+
     return HAL_OK;
 }
 

@@ -41,6 +41,16 @@ included in the Daric project.
   open-source platform and GreenWaves Technologies' reference implementations.
   Path: drivers/ (UDMA-related modules)
 
+- Xous (betrusted-io/xous-core)
+  License: Apache License 2.0
+  Source: https://github.com/betrusted-io/xous-core
+  Description: The BIO/BDMA HAL is ported from the Rust BIO driver in
+  xous-core, and the BIO-emulated I2C master from
+  libs/xous-bio-bdma/src/i2c.rs; the bio_i2c micro-program is translated
+  from the i2c_driver BIO code in the same file.
+  Path: drivers/Src/daric_hal_bio*.c, drivers/Inc/daric_*bio*.h,
+        drivers/bio_programs/
+
 --------------------------------------------------------------------------------
 3. Hardware Vendor Components
 --------------------------------------------------------------------------------

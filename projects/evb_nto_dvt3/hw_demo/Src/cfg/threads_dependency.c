@@ -32,6 +32,8 @@
 extern void touch_thread_entry(ULONG thread_input);
 extern void guiThreadEntry(ULONG thread_input);
 extern void bluetooth_entry(ULONG arg);
+extern void thread_factory_mode_nfc_test_entry(ULONG thread_input);
+
 // extern void nfc_thread_entry(ULONG arg);
 extern void thread_usb_service_entry(ULONG thread_input);
 

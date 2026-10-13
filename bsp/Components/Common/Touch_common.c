@@ -28,6 +28,38 @@
 */
 #include "Touch_common.h"
 
+#ifdef CONFIG_TOUCH_USE_BIO_I2C
+#include "daric_hal.h"
+#include "daric_hal_pinmap.h"
+
+int Touch_iic_Init(void)
+{
+    /* AF1 hands the pads to the BIO matrix; HAL_BIO_I2C_Init does the IOX
+     * PIOSEL step. */
+    PINMAP_InitTypeDef pinMap[] = {
+        {PORT_C, PIN_5, AF1_PC5_BIO},
+        {PORT_C, PIN_6, AF1_PC6_BIO},
+    };
+    HAL_PINMAP_init(pinMap, sizeof(pinMap) / sizeof(pinMap[0]));
+
+    /* The open-drain emulation cannot release the bus high without a pull-up,
+     * and the board may rely on the I2C block instead of external resistors. */
+    GPIOC->PUCR |= (1U << 5) | (1U << 6);
+
+    BIO_I2C_InitTypeDef cfg = {
+        .SdaPin = TOUCH_BIO_SDA_PIN,
+        .SclPin = TOUCH_BIO_SCL_PIN,
+        .SclHz  = (uint32_t)CONFIG_TOUCH_IIC_SPEED * 1000U,
+        .FclkHz = HAL_GetCoreClkMHz() * 1000000U,
+    };
+    if (HAL_BIO_I2C_Init(&cfg) != HAL_OK)
+    {
+        printf("HAL_BIO_I2C_Init fail\n");
+        return -1;
+    }
+    return 0;
+}
+#else
 I2C_HandleTypeDef Touch_IIC;
 
 int HAL_I2C_Setup(void)
@@ -59,3 +91,4 @@ int Touch_iic_Init(void)
     ret     = HAL_I2C_Setup();
     return ret;
 }
+#endif /* CONFIG_TOUCH_USE_BIO_I2C */

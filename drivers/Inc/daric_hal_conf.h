@@ -144,6 +144,11 @@ extern "C"
 #include "daric_hal_pmu.h"
 #endif
 
+#ifdef HAL_BIO_MODULE_ENABLED
+#include "daric_hal_bio.h"
+#include "daric_hal_bio_i2c.h"
+#endif /* HAL_BIO_MODULE_ENABLED */
+
 /* Exported macro ------------------------------------------------------------*/
 #ifdef USE_FULL_ASSERT
 #else

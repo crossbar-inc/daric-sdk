@@ -275,7 +275,7 @@ static void IRQ_Default_Handler(const void *arg)
     }
 }
 
-static NVIC_Int_TableTypeDef isr_table[TOTAL_IRQ_NUMS] = { [0 ...(TOTAL_IRQ_NUMS - 1)] = { NULL, IRQ_Default_Handler } };
+static NVIC_Int_TableTypeDef isr_table[TOTAL_IRQ_NUMS] = { [0 ...(TOTAL_IRQ_NUMS - 1)] = { IRQ_Default_Handler, NULL } };
 
 void EXT_IRQ_Handler(void)
 {

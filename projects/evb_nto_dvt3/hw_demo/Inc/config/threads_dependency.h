@@ -32,3 +32,6 @@ START_THREAD_ITEM(USER_THREAD_GUI,          guiThreadEntry,             0,
 
 START_THREAD_ITEM(USER_THREAD_BLUETOOTH,    bluetooth_entry,            0,
                   DEPENDENCY_ITEMS(USER_THREAD_GUI))
+
+START_THREAD_ITEM(USER_THREAD_FACTORY_MODE_NFC_TEST,  thread_factory_mode_nfc_test_entry,      0,
+                  DEPENDENCY_ITEMS(USER_THREAD_GUI))

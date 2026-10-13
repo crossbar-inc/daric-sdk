@@ -58,3 +58,10 @@ THREAD_ITEM(USER_THREAD_BLUETOOTH,
              TX_PRIORITY_SYS_NORMAL,
              TX_PRIORITY_SYS_NORMAL,
              TX_TIME_SLICE_10)
+
+THREAD_ITEM(USER_THREAD_FACTORY_MODE_NFC_TEST,
+            "Factory mode NFC test thread",
+            STACK_SIZE_4KB,
+            TX_PRIORITY_SYS_NORMAL,
+            TX_PRIORITY_SYS_NORMAL,
+            TX_TIME_SLICE_10)

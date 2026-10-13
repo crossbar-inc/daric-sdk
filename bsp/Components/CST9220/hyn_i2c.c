@@ -37,6 +37,29 @@ void hyn_delay_ms(int time)
     HAL_Delay(time);
 }
 
+#ifdef CONFIG_TOUCH_USE_BIO_I2C
+static int i2c_master_send(u8 addr, u8 *buf, u16 len)
+{
+    if (HAL_BIO_I2C_Transmit(addr, buf, len, 2000) != HAL_OK)
+    {
+        printf("HAL_BIO_I2C_Transmit fail\n");
+        return -1;
+    }
+    mdelay(5);
+    return TRUE;
+}
+
+static int i2c_master_recv(u8 addr, u8 *buf, u16 len)
+{
+    if (HAL_BIO_I2C_Receive(addr, buf, len, 2000) != HAL_OK)
+    {
+        printf("HAL_BIO_I2C_Receive fail\n");
+        return -1;
+    }
+    mdelay(5);
+    return TRUE;
+}
+#else
 static int i2c_master_send(u8 addr, u8 *buf, u16 len)
 {
     int               ret    = TRUE;
@@ -75,6 +98,7 @@ static int i2c_master_recv(u8 addr, u8 *buf, u16 len)
     mdelay(5);
     return ret;
 }
+#endif /* CONFIG_TOUCH_USE_BIO_I2C */
 
 int hyn_write_data(struct hyn_ts_data *ts_data, u8 *buf, u8 reg_len, u16 len)
 {

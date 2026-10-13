@@ -38,5 +38,17 @@
 #include "tx_api.h"
 #include "daric_gpio.h"
 
+#ifdef CONFIG_TOUCH_USE_BIO_I2C
+#ifndef HAL_BIO_MODULE_ENABLED
+#error "CONFIG_TOUCH_USE_BIO_I2C needs HAL_BIO_MODULE_ENABLED"
+#endif
+// The hardware I2C block on NTO silicon has a NACK erratum; the touch bus
+// is driven by the BIO coprocessor instead, on the same pads.
+#include "daric_hal_bio_i2c.h"
+
+#define TOUCH_BIO_SCL_PIN BIO_PIN_PC(5)
+#define TOUCH_BIO_SDA_PIN BIO_PIN_PC(6)
+#else
 extern I2C_HandleTypeDef Touch_IIC;
+#endif
 #endif

@@ -64,6 +64,8 @@ const GX_CHAR *g_factory_mode_test_pass_str = "✓";
 const GX_CHAR *g_factory_mode_test_failed_str = "X";
 const char *g_factory_mode_widow_name_prefix = "factory_";
 const char *g_factory_mode_widow_name_prefix_fm = "fm_";
+const GX_CHAR *g_nfc_rw_test_btn_str = "ENABLE RW MODE";
+const GX_CHAR *g_nfc_card_test_btn_str = "ENABLE CARD MODE";
 
 CHAR *buffer_hour;
 CHAR *buffer_minute;
@@ -152,6 +154,9 @@ CHAR gFactorySerialNumber[15] = {'\0'};
 const char *gBtNamePrefix = "SK"; //"SiliconKey";
 char* g_nfc_test_wakelock_name = "nfc_test_wake_lock";
 int g_acquire_wake_lock_counts = 0;
+
+TX_SEMAPHORE g_nfc_rw_test_sem;
+bool g_nfc_rw_test_busy = false;
 
 uint8_t factory_mode_charger_update_battery_level();
 void factory_mode_test_timer_callback(ULONG arg);
@@ -450,7 +455,7 @@ VOID factory_mode_window_info(FACTORY_MODE_ITME_E item_index)
         strcpy(g_factory_mode_title, "NFC Test");
         // strcpy(g_factory_mode_des, "Clicked the ENABLE button to enable NFC or clicked the DISABLE button to disable NFC.");
         strcpy(g_factory_mode_des, "Please click the 'ENABLE RW MODE' button to start the RW mode test");
-        factory_mode_set_button_str(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_btn), "ENABLE RW MODE");
+        factory_mode_set_button_str(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_btn), g_nfc_rw_test_btn_str);
         break;
     case FACTORY_MODE_ITME_STORAGE_TEST:
         strcpy(g_factory_mode_title, "Storage Test");
@@ -523,6 +528,23 @@ VOID factory_mode_update_test_item_status_ui(FACTORY_MODE_ITME_E index, bool res
     else
     {
         gx_prompt_text_set(g_factory_mode_test_result_view[index], g_factory_mode_test_failed_str);
+    }
+}
+
+VOID factory_mode_update_nfc_test_button_state(bool enabled)
+{
+    GX_TEXT_BUTTON *nfc_btn = GX_NULL;
+    gx_widget_find(current_screen, ID_FACTORY_MODE_NFC_BTN, GX_SEARCH_DEPTH_INFINITE, &nfc_btn);
+    if (nfc_btn != GX_NULL)
+    {
+        if (enabled)
+        {
+            gx_widget_style_add(nfc_btn, GX_STYLE_ENABLED);
+        }
+        else
+        {
+            gx_widget_style_remove(nfc_btn, GX_STYLE_ENABLED);
+        }
     }
 }
 
@@ -754,14 +776,11 @@ VOID factory_mode_set_current_test_finished()
 
     else if (g_factory_mode_test_item == FACTORY_MODE_ITME_NFC_TEST && g_factory_mode_is_testing)
     {
-        if (get_current_nfc_mode() != 0 && factory_mode_is_testing(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_btn), g_factory_mode_disable_btn_str))
+        LOGV("factory_mode_set_current_test_finished, get_current_nfc_mode: %d",  get_current_nfc_mode());
+        if (get_current_nfc_mode() != NFC_MODE_NONE)
         {
-            disable_all_nfc_modes();
-        }
-        else
-        {
-            switch_to_nfc_mode();
-            tx_thread_sleep(100);
+            // switch_to_nfc_rw_mode();
+            // tx_thread_sleep(100);
             disable_all_nfc_modes();
         }
         factory_mode_set_button_str(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_btn), g_factory_mode_enable_btn_str);
@@ -1214,6 +1233,7 @@ UINT factory_mode_test_item_event_handler(GX_WINDOW *window, GX_EVENT *event_ptr
         }
         else if (current_screen == g_factory_mode_item_win[FACTORY_MODE_ITME_NFC_TEST])
         {
+            factory_mode_update_nfc_test_button_state(true);
             factory_mode_update_item_status_str(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_status), g_factory_mode_disabled_state_str);
         }
         else if (current_screen == g_factory_mode_item_win[FACTORY_MODE_ITME_FINGERPRINT_TEST])
@@ -1536,7 +1556,7 @@ UINT factory_mode_test_item_event_handler(GX_WINDOW *window, GX_EVENT *event_ptr
             {
                 strcpy(g_factory_mode_title, "NFC Test");
                 strcpy(g_factory_mode_des, "Please click the 'ENABLE RW MODE' button to start the RW mode test");
-                factory_mode_set_button_str(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_btn), "ENABLE RW MODE");
+                factory_mode_set_button_str(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_btn), g_nfc_rw_test_btn_str);
                 factory_mode_update_item_status_str(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_status), g_factory_mode_disable_btn_str);
                 // g_factory_mode_is_testing = false;
                 nfc_mode_index = 0;
@@ -1547,6 +1567,7 @@ UINT factory_mode_test_item_event_handler(GX_WINDOW *window, GX_EVENT *event_ptr
         {
             if (switch_to_nfc_rw_mode())
             {
+                factory_mode_update_nfc_test_button_state(false);
                 gx_system_timer_start((GX_WIDGET *)&factory_mode_nfc_win, FACTORY_MODE_MM2_TIMER, 10, 0);
                 strcpy(g_factory_mode_title, "NFC Test");
                 strcpy(g_factory_mode_des, "Please scan an NFC card for testing...");
@@ -1740,20 +1761,42 @@ UINT factory_mode_test_item_event_handler(GX_WINDOW *window, GX_EVENT *event_ptr
                 factory_mode_set_current_test_finished();
             }
         }
+        if (event_ptr->gx_event_sender == FACTORY_MODE_NFC_RW_TEST_SENDER && current_screen == (GX_WIDGET *)&factory_mode_nfc_win)
+        {
+            bool is_pass = (event_ptr->gx_event_payload.gx_event_ulongdata != 0);
+            LOGV("---FACTORY_MODE_NFC_RW_TEST_SENDER, is_pass = %d", is_pass);
+
+            if (is_pass)
+            {
+                strcpy(g_factory_mode_title, "NFC Test");
+                strcpy(g_factory_mode_des, "RW mode test passed, click 'ENABLE CARD MODE' to start card mode test");
+                factory_mode_update_ui_info();
+            }
+            else
+            {
+                strcpy(g_factory_mode_des, "RW mode test failed");
+                factory_mode_update_ui_info();
+            }
+            factory_mode_update_nfc_test_button_state(true);
+            factory_mode_set_button_str(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_btn), g_nfc_card_test_btn_str);
+            disable_all_nfc_modes();
+        }
         break;
     case GX_EVENT_TIMER:
         if (current_screen == (GX_WIDGET *)&factory_mode_nfc_win)
         {
-            bool is_pass = wait_iso_dep_card();
-            LOGV("GX_EVENT_TIMER, is_pass: %d", is_pass);
-            if (is_pass)
-            {
-                strcpy(g_factory_mode_title, "NFC Test");
-                strcpy(g_factory_mode_des, "RW mode test passed, cilck 'ENABLE CARD MODE' to start the card mode test");
-                factory_mode_update_ui_info();
-            }
-            factory_mode_set_button_str(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_btn), "ENABLE CARD MODE");
-            disable_all_nfc_modes();
+            //bool is_pass = wait_iso_dep_card();
+            //LOGV("GX_EVENT_TIMER, is_pass: %d", is_pass);
+            //if (is_pass)
+            //{
+            //    strcpy(g_factory_mode_title, "NFC Test");
+            //    strcpy(g_factory_mode_des, "RW mode test passed, cilck 'ENABLE CARD MODE' to start the card mode test");
+            //    factory_mode_update_ui_info();
+            //}
+            //factory_mode_set_button_str(&(factory_mode_nfc_win.factory_mode_nfc_win_factory_mode_nfc_btn), g_nfc_card_test_btn_str);
+            //disable_all_nfc_modes();
+            LOGV("GX_EVENT_TIMER NFC RW test start");
+            tx_semaphore_put(&g_nfc_rw_test_sem);
         }
         if (current_screen == (GX_WIDGET *)&factory_mode_rtc_win)
         {
@@ -1802,6 +1845,8 @@ UINT factory_mode_test_item_event_handler(GX_WINDOW *window, GX_EVENT *event_ptr
                 factory_mode_update_bt_status_button_state(true);
             }
         }
+        break;
+    default:
         break;
     }
     return gx_window_event_process(window, event_ptr);
@@ -2185,5 +2230,47 @@ void fingerprint_event_listener(FP_EVENT_T event, uint16_t fid)
         break;
     default:
         return;
+    }
+}
+
+VOID thread_factory_mode_nfc_test_entry(ULONG input)
+{
+    UINT status = tx_semaphore_create(&g_nfc_rw_test_sem, "nfc_rw_test_sem", 0);
+
+    if (status != TX_SUCCESS)
+    {
+        LOGE("thread_factory_mode_nfc_test_entry, tx_semaphore_create failed: %ld", status);
+        return;
+    }
+
+    while (1)
+    {
+        /* waiting for trigger nfc RW test */
+        tx_semaphore_get(&g_nfc_rw_test_sem, TX_WAIT_FOREVER);
+
+        /* ignored when duplicate trigger */
+        if (g_nfc_rw_test_busy)
+        {
+            continue;
+        }
+
+        g_nfc_rw_test_busy = true;
+
+        LOGV("---thread_factory_mode_nfc_test_entry, NFC RW test start, wait_iso_dep_card");
+
+        bool is_pass = wait_iso_dep_card();
+
+        LOGV("---thread_factory_mode_nfc_test_entry, NFC RW test done, is_pass: %d", is_pass);
+
+        GX_EVENT event;
+
+        event.gx_event_type = GX_EVENT_RESOURCE_CHANGE;
+        event.gx_event_target = current_screen;
+        event.gx_event_payload.gx_event_ulongdata = is_pass ? 1 : 0;
+        event.gx_event_sender = FACTORY_MODE_NFC_RW_TEST_SENDER;
+
+        gx_system_event_send(&event);
+
+        g_nfc_rw_test_busy = false;
     }
 }
